@@ -54,7 +54,8 @@ export interface I18nCoreConfig {
   cdnBaseUrl?: string;
 
   /**
-   * Cache TTL in milliseconds for manifest
+   * Cache TTL in milliseconds for manifest.
+   * 0 sends every call to `fetch`, for when `fetch` has a cache of its own.
    * @default 300000 (5 minutes)
    */
   manifestCacheTtlMs?: number;

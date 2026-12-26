@@ -141,7 +141,8 @@ const languages = await getManifestLanguages(config);
 | `localePrefix` | `"as-needed"` \| `"always"` \| `"never"` | `"as-needed"` | URL locale prefix behavior |
 | `cookieName` | `string` | `"locale"` | Cookie name for locale persistence |
 | `manifestRevalidateSeconds` | `number` | `3600` | Next.js ISR revalidation for manifest |
-| `messagesRevalidateSeconds` | `number` | `30` | Next.js ISR revalidation for messages |
+| `messagesRevalidateSeconds` | `number` | `5` | Next.js ISR revalidation for messages |
+| `manifestCacheTtlMs` | `number` | `0` (`30000` in development) | In-memory copy of the manifest. Off in production, because it would hide a publish from the webhook |
 | `storage` | `TranslationStorage` | `undefined` | Persistent cache for offline fallback (see `@better-i18n/core`) |
 | `staticData` | `Record \| () => Promise` | `undefined` | Bundled translations as last-resort fallback |
 | `fetchTimeout` | `number` | `10000` | CDN fetch timeout in ms |

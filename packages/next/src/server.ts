@@ -3,8 +3,8 @@ import { getRequestConfig } from "next-intl/server";
 import { createI18nCore } from "@better-i18n/core";
 import type { I18nCore } from "@better-i18n/core";
 
-import { normalizeConfig } from "./config.js";
-import type { I18nConfig, NextFetchRequestInit } from "./types.js";
+import { MESSAGES_CACHE_TAG, normalizeConfig } from "./config.js";
+import type { I18nConfig, NextFetchRequestInit, NormalizedConfig } from "./types.js";
 
 /**
  * Per-request locale cache using React's `cache()`.
@@ -20,16 +20,27 @@ const getRequestLocaleCache = cache(() => ({ locale: undefined as string | undef
 export type NextI18nCore = I18nCore;
 
 /**
- * Create a fetch function with Next.js ISR revalidation
+ * Create a fetch function with Next.js ISR revalidation.
+ *
+ * Every request carries {@link MESSAGES_CACHE_TAG}, the tag the publish webhook
+ * revalidates. The manifest decides which version is served, so it is tagged too.
  */
-const createIsrFetch = (revalidateSeconds: number): typeof fetch => {
+const createIsrFetch = (
+  config: Pick<NormalizedConfig, "manifestRevalidateSeconds" | "messagesRevalidateSeconds">,
+): typeof fetch => {
   return (input: RequestInfo | URL, init?: RequestInit) => {
     // Strip `cache` from init — Next.js throws if both `cache` and
     // `next.revalidate` are set. ISR revalidation takes ownership of caching.
     const { cache: _cache, ...restInit } = init ?? {};
+    const isManifest = String(input).endsWith("/manifest.json");
     const nextInit: NextFetchRequestInit = {
       ...restInit,
-      next: { revalidate: revalidateSeconds },
+      next: {
+        revalidate: isManifest
+          ? config.manifestRevalidateSeconds
+          : config.messagesRevalidateSeconds,
+        tags: [MESSAGES_CACHE_TAG],
+      },
     };
     return fetch(input, nextInit);
   };
@@ -51,15 +62,14 @@ const createIsrFetch = (revalidateSeconds: number): typeof fetch => {
  * // Manifest cached for 1 hour (ISR)
  * const locales = await i18n.getLocales()
  *
- * // Messages revalidated every 30s (ISR)
+ * // Messages revalidated every 5s (ISR)
  * const messages = await i18n.getMessages('en')
  * ```
  */
 export const createNextI18nCore = (config: I18nConfig): NextI18nCore => {
   const normalized = normalizeConfig(config);
 
-  // Shared core fields (everything except fetch, which differs per use-case)
-  const coreFields = {
+  return createI18nCore({
     project: normalized.project,
     defaultLocale: normalized.defaultLocale,
     cdnBaseUrl: normalized.cdnBaseUrl,
@@ -71,21 +81,8 @@ export const createNextI18nCore = (config: I18nConfig): NextI18nCore => {
     fetchTimeout: normalized.fetchTimeout,
     retryCount: normalized.retryCount,
     namespaces: normalized.namespaces,
-  };
-
-  // Core instance uses ISR fetch for manifest (default 3600s)
-  const manifestFetch = createIsrFetch(normalized.manifestRevalidateSeconds);
-  const i18nCore = createI18nCore({ ...coreFields, fetch: manifestFetch });
-
-  // Messages use separate ISR fetch with shorter revalidation (default 30s)
-  const messagesFetch = createIsrFetch(normalized.messagesRevalidateSeconds);
-  const messagesCore = createI18nCore({ ...coreFields, fetch: messagesFetch });
-
-  return {
-    ...i18nCore,
-    getMessages: (locale: string, options?: { namespaces?: string[] }) =>
-      messagesCore.getMessages(locale, options),
-  };
+    fetch: createIsrFetch(normalized),
+  });
 };
 
 /**

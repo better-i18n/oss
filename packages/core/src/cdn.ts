@@ -244,8 +244,9 @@ const getManifestWithCache = async (
 ): Promise<ManifestResponse> => {
   const cacheKey = buildCacheKey(config.cdnBaseUrl, config.project);
 
-  // 1. Memory cache
-  if (!forceRefresh) {
+  // 1. Memory cache. A TTL of 0 opts out of it and of sharing a request below:
+  // the caller's `fetch` has its own cache and needs to see every call.
+  if (!forceRefresh && config.manifestCacheTtlMs > 0) {
     const cached = manifestCache.get(cacheKey);
     if (cached) return cached;
 

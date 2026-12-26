@@ -52,7 +52,7 @@ export interface I18nConfig extends I18nCoreConfig {
 
   /**
    * Next.js ISR revalidation time for messages (seconds)
-   * @default 30
+   * @default 5
    */
   messagesRevalidateSeconds?: number;
 
@@ -87,5 +87,6 @@ export interface NormalizedConfig extends CoreNormalizedConfig, Omit<I18nConfig,
 export type NextFetchRequestInit = RequestInit & {
   next?: {
     revalidate?: number;
+    tags?: string[];
   };
 };

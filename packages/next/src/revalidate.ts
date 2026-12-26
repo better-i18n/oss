@@ -17,6 +17,8 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { createHmac, timingSafeEqual } from "crypto";
 
+import { MESSAGES_CACHE_TAG } from "./config.js";
+
 export interface RevalidateHandlerOptions {
   secret: string;
   revalidatePaths?: string[];
@@ -71,7 +73,7 @@ export function createRevalidateHandler(options: RevalidateHandlerOptions) {
     for (const path of options.revalidatePaths ?? ["/"]) {
       revalidatePath(path, "layout");
     }
-    for (const tag of options.revalidateTags ?? ["i18n-messages"]) {
+    for (const tag of options.revalidateTags ?? [MESSAGES_CACHE_TAG]) {
       revalidateTag(tag);
     }
 
@@ -82,7 +84,7 @@ export function createRevalidateHandler(options: RevalidateHandlerOptions) {
     return Response.json({
       revalidated: true,
       paths: options.revalidatePaths ?? ["/"],
-      tags: options.revalidateTags ?? ["i18n-messages"],
+      tags: options.revalidateTags ?? [MESSAGES_CACHE_TAG],
     });
   };
 }
