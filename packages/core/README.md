@@ -54,7 +54,7 @@ interface I18nCoreConfig {
 
   // Optional
   cdnBaseUrl?: string;           // default: "https://cdn.better-i18n.com"
-  manifestCacheTtlMs?: number;   // default: 300000 (5 minutes)
+  manifestCacheTtlMs?: number;   // default: 300000 (5 minutes), 0 turns it off
   debug?: boolean;               // default: false
   logLevel?: LogLevel;           // default: "warn"
   fetch?: typeof fetch;          // custom fetch function

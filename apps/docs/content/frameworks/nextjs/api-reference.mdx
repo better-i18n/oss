@@ -11,7 +11,7 @@ Complete API reference for the Next.js SDK.
 
 - **ISR (Incremental Static Regeneration)** - Automatic cache revalidation via `next.revalidate`
 - **Manifest caching** - 1 hour default (3600s)
-- **Messages caching** - 30 seconds default for fast updates
+- **Messages caching** - 5 seconds default for fast updates
 
 ---
 
@@ -185,7 +185,7 @@ const manifest = await i18n.getManifest({ forceRefresh: true });
 </AccordionItem>
 
 <AccordionItem title="getMessages(locale, options?)">
-Fetches translation messages for a locale. Cached with 30s ISR.
+Fetches translation messages for a locale. The manifest says which version is current, and Next.js keeps the manifest for `manifestRevalidateSeconds` (1 hour by default). Without the publish webhook a new version can take twice that to show up.
 
 ```ts
 // Full fetch (all namespaces)
@@ -442,7 +442,7 @@ interface I18nConfig {
 
   // Optional - Next.js ISR
   manifestRevalidateSeconds?: number; // Default: 3600 (1 hour)
-  messagesRevalidateSeconds?: number; // Default: 30
+  messagesRevalidateSeconds?: number; // Default: 5
 
   // Optional - Routing
   localePrefix?: "as-needed" | "always" | "never"; // Default: "as-needed"

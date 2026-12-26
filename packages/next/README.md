@@ -141,8 +141,9 @@ const languages = await getManifestLanguages(config);
 | `localePrefix` | `"as-needed"` \| `"always"` \| `"never"` | `"as-needed"` | URL locale prefix behavior |
 | `cookieName` | `string` | `"locale"` | Cookie name for locale persistence |
 | `manifestRevalidateSeconds` | `number` | `3600` | Next.js ISR revalidation for manifest |
-| `messagesRevalidateSeconds` | `number` | `30` | Next.js ISR revalidation for messages |
-| `storage` | `TranslationStorage` | `undefined` | Persistent cache for offline fallback (see `@better-i18n/core`) |
+| `messagesRevalidateSeconds` | `number` | `5` | Next.js ISR revalidation for messages |
+| `manifestCacheTtlMs` | `number` | `0` on the server, `300000` in the built-in middleware and the browser | How long a copy of the manifest stays in memory, in ms (`30000` everywhere in development). A page rebuilt from the copy can miss a publish, so set it only where Next.js doesn't cache `fetch`, like `getServerSideProps`, pages with `fetchCache = 'force-no-store'` or a middleware of your own. `createI18n().config` has it filled in: pass server helpers such as `getMessages` your own config instead |
+| `storage` | `TranslationStorage` | `undefined` | Persistent cache for offline fallback (see `@better-i18n/core`). Pages save the manifest there on every render |
 | `staticData` | `Record \| () => Promise` | `undefined` | Bundled translations as last-resort fallback |
 | `fetchTimeout` | `number` | `10000` | CDN fetch timeout in ms |
 | `retryCount` | `number` | `1` | Retry attempts on CDN failure |

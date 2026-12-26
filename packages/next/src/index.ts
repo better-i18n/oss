@@ -42,11 +42,17 @@ import {
  */
 export const createI18n = (config: I18nConfig) => {
   const normalized = normalizeConfig(config);
-  const i18n = createNextI18nCore(normalized);
+  // Pages get manifestCacheTtlMs as it was written: without one of their own
+  // they have a different default from the middleware and the browser.
+  const pages = {
+    ...normalized,
+    manifestCacheTtlMs: config.manifestCacheTtlMs,
+  };
+  const i18n = createNextI18nCore(pages);
 
   return {
     config: normalized,
-    requestConfig: createNextIntlRequestConfig(normalized),
+    requestConfig: createNextIntlRequestConfig(pages),
     /** @deprecated Use betterMiddleware() for Clerk-style callback support */
     middleware: createI18nMiddleware(normalized),
     proxy: createI18nProxy(normalized),

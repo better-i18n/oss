@@ -158,11 +158,12 @@ function RequestFlowVisual() {
 /* ═══ Bespoke visual 2 — publish to an ISR-cached page ══════════════════════
    The question this answers: "if my page is statically generated, when does a
    published string actually appear?" Three revalidation strategies, on one
-   timeline, with the real numbers from the code samples below. */
+   timeline: the interval from the code samples below, plus the hour Next.js
+   keeps the manifest. */
 
 const REVALIDATION_MODES = [
-  { mode: "revalidate = 3600", file: "app/[locale]/layout.tsx", worst: "~60 min" },
-  { mode: "revalidate = 1800", file: "app/[locale]/[slug]/page.tsx", worst: "~30 min" },
+  { mode: "revalidate = 3600", file: "app/[locale]/layout.tsx", worst: "~2 h" },
+  { mode: "revalidate = 1800", file: "app/[locale]/[slug]/page.tsx", worst: "~90 min" },
   { mode: "revalidatePath()", file: "app/api/revalidate/route.ts", worst: "< 1 min" },
 ];
 

@@ -10,7 +10,7 @@ Webhooks let your application react instantly to translation events — no polli
 
 **Common use cases:**
 
-- **Next.js ISR revalidation** — trigger `revalidateTag("translations")` on `translations.published`
+- **Next.js ISR revalidation** — trigger `revalidateTag("i18n-messages")` on `translations.published`
 - **Cache invalidation** — clear your Redis/Varnish/CDN cache when translations update
 - **CI/CD pipelines** — kick off a deploy when new translations are approved
 - **Slack/Discord notifications** — alert your team when a sync completes
@@ -145,7 +145,7 @@ export async function POST(req: Request) {
   if (event.eventType === "translations.published") {
     // Revalidate Next.js ISR cache
     const { revalidateTag } = await import("next/cache");
-    revalidateTag("translations");
+    revalidateTag("i18n-messages");
   }
 
   return new Response("OK");

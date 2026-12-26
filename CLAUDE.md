@@ -114,7 +114,7 @@ User publishes translations
 | Platform | Max Stale Duration | Cache Source |
 |----------|-------------------|-------------|
 | Browser SPA | ~60s | CDN `max-age=60` + SDK TtlCache (60s) |
-| Next.js (ISR) | ~30s | ISR `revalidate: 30` for messages |
+| Next.js (ISR) | 1–2h without the publish webhook, on a page with traffic | ISR `revalidate: 3600` for the manifest, then for the page |
 | TanStack Start (CF Worker SSR) | ~60s | SDK TtlCache (60s) — `no-store` bypasses CF subrequest cache |
 | Expo (React Native) | ~60s | SDK TtlCache (60s) — network-first, then AsyncStorage fallback |
 | Node.js / Hono / Remix | ~60s | SDK TtlCache (60s) |
@@ -195,7 +195,7 @@ export default i18n.requestConfig;
 export default i18n.betterMiddleware();
 ```
 
-**Two `createI18nCore` instances internally** — one with ISR fetch for manifest (3600s), one for messages (30s).
+**One `createI18nCore` instance internally** — its ISR fetch gives the manifest 3600s and messages 5s, and tags both `i18n-messages` for the publish webhook. Pages keep no manifest in memory in production: Next.js rebuilds a page by the fetches made while rendering it.
 
 ### `@better-i18n/use-intl` — React + TanStack Router
 

@@ -5,6 +5,13 @@ import {
 } from "@better-i18n/core";
 import type { I18nConfig, NormalizedConfig } from "./types.js";
 
+/** Cache tag on the CDN requests of pages. The publish webhook revalidates it. */
+export const MESSAGES_CACHE_TAG = "i18n-messages";
+
+/** Pages rendered in production are the only place with the Next.js data cache. */
+export const hasDataCache = (): boolean =>
+  typeof window === "undefined" && !isDevMode();
+
 /**
  * Detect development mode from NODE_ENV.
  * In dev, ISR revalidation is set to 0 so translations always fetch fresh.
