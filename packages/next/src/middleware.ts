@@ -55,6 +55,8 @@ export const createI18nMiddleware = (config: I18nConfig) => {
   const logger = createLogger(normalized, "middleware");
 
   return async function middleware(request: NextRequest) {
+    // The Next.js data cache doesn't work in middleware. `normalized` has
+    // manifestCacheTtlMs filled in, so the manifest is kept in memory instead.
     const locales = await getLocales(normalized);
     logger.debug("locales", locales);
 

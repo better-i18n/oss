@@ -244,9 +244,14 @@ const getManifestWithCache = async (
 ): Promise<ManifestResponse> => {
   const cacheKey = buildCacheKey(config.cdnBaseUrl, config.project);
 
-  // 1. Memory cache. A TTL of 0 opts out of it and of sharing a request below:
+  // A TTL of 0 opts out of the memory cache and of sharing requests:
   // the caller's `fetch` has its own cache and needs to see every call.
-  if (!forceRefresh && config.manifestCacheTtlMs > 0) {
+  if (config.manifestCacheTtlMs <= 0) {
+    return fetchManifestWithFallback(config, fetchFn, cacheKey);
+  }
+
+  // 1. Memory cache
+  if (!forceRefresh) {
     const cached = manifestCache.get(cacheKey);
     if (cached) return cached;
 
@@ -285,11 +290,13 @@ const fetchManifestWithFallback = async (
 ): Promise<ManifestResponse> => {
   const logger = createLogger(config, "manifest");
   const storageKey = buildManifestStorageKey(config.project);
+  // With a TTL of 0 there is nothing to keep, and another instance may have a copy here
+  const keep = config.manifestCacheTtlMs > 0;
 
   // 2. CDN fetch
   try {
     const manifest = await fetchManifestFromCdn(config, fetchFn);
-    manifestCache.set(cacheKey, manifest, config.manifestCacheTtlMs);
+    if (keep) manifestCache.set(cacheKey, manifest, config.manifestCacheTtlMs);
 
     // Write-through to storage (fire-and-forget)
     writeToStorage(config.storage, storageKey, manifest);
@@ -305,7 +312,7 @@ const fetchManifestWithFallback = async (
     );
     if (stored && Array.isArray(stored.languages)) {
       logger.info("serving manifest from persistent storage (stale)");
-      manifestCache.set(cacheKey, stored, config.manifestCacheTtlMs);
+      if (keep) manifestCache.set(cacheKey, stored, config.manifestCacheTtlMs);
       return stored;
     }
 

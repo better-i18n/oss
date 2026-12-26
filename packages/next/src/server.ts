@@ -3,7 +3,7 @@ import { getRequestConfig } from "next-intl/server";
 import { createI18nCore } from "@better-i18n/core";
 import type { I18nCore } from "@better-i18n/core";
 
-import { MESSAGES_CACHE_TAG, normalizeConfig } from "./config.js";
+import { MESSAGES_CACHE_TAG, getProjectBaseUrl, hasDataCache, normalizeConfig } from "./config.js";
 import type { I18nConfig, NextFetchRequestInit, NormalizedConfig } from "./types.js";
 
 /**
@@ -25,20 +25,20 @@ export type NextI18nCore = I18nCore;
  * Every request carries {@link MESSAGES_CACHE_TAG}, the tag the publish webhook
  * revalidates. The manifest decides which version is served, so it is tagged too.
  */
-const createIsrFetch = (
-  config: Pick<NormalizedConfig, "manifestRevalidateSeconds" | "messagesRevalidateSeconds">,
-): typeof fetch => {
+const createIsrFetch = (config: NormalizedConfig): typeof fetch => {
+  const manifestUrl = `${getProjectBaseUrl(config)}/manifest.json`;
+
   return (input: RequestInfo | URL, init?: RequestInit) => {
     // Strip `cache` from init — Next.js throws if both `cache` and
     // `next.revalidate` are set. ISR revalidation takes ownership of caching.
     const { cache: _cache, ...restInit } = init ?? {};
-    const isManifest = String(input).endsWith("/manifest.json");
     const nextInit: NextFetchRequestInit = {
       ...restInit,
       next: {
-        revalidate: isManifest
-          ? config.manifestRevalidateSeconds
-          : config.messagesRevalidateSeconds,
+        revalidate:
+          String(input) === manifestUrl
+            ? config.manifestRevalidateSeconds
+            : config.messagesRevalidateSeconds,
         tags: [MESSAGES_CACHE_TAG],
       },
     };
@@ -73,7 +73,10 @@ export const createNextI18nCore = (config: I18nConfig): NextI18nCore => {
     project: normalized.project,
     defaultLocale: normalized.defaultLocale,
     cdnBaseUrl: normalized.cdnBaseUrl,
-    manifestCacheTtlMs: normalized.manifestCacheTtlMs,
+    // Next.js knows when to rebuild a page from the fetches made while rendering it.
+    // A copy in memory would hide a publish and leave the page without a tagged fetch,
+    // so where Next.js has a data cache, only that holds the manifest.
+    manifestCacheTtlMs: config.manifestCacheTtlMs ?? (hasDataCache() ? 0 : undefined),
     debug: normalized.debug,
     logLevel: normalized.logLevel,
     storage: normalized.storage,

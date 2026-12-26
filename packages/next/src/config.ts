@@ -5,8 +5,12 @@ import {
 } from "@better-i18n/core";
 import type { I18nConfig, NormalizedConfig } from "./types.js";
 
-/** Cache tag on every CDN request. The publish webhook revalidates it. */
+/** Cache tag on the CDN requests of pages. The publish webhook revalidates it. */
 export const MESSAGES_CACHE_TAG = "i18n-messages";
+
+/** Pages rendered in production are the only place with the Next.js data cache. */
+export const hasDataCache = (): boolean =>
+  typeof window === "undefined" && !isDevMode();
 
 /**
  * Detect development mode from NODE_ENV.
@@ -42,13 +46,7 @@ export const normalizeConfig = (config: I18nConfig): NormalizedConfig => {
     ...coreFields
   } = config;
 
-  const coreConfig = coreNormalizeConfig({
-    ...coreFields,
-    // In production the Next.js data cache already holds the manifest. A copy in
-    // memory would hide the publish from a page that re-renders after the webhook,
-    // and a page rendered without a fetch has no tag and no revalidate time left.
-    manifestCacheTtlMs: coreFields.manifestCacheTtlMs ?? (isDevMode() ? undefined : 0),
-  });
+  const coreConfig = coreNormalizeConfig(coreFields);
 
   const resolvedCookieName = cookieName ?? "locale";
 

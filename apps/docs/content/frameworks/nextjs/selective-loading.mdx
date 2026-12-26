@@ -22,7 +22,7 @@ export const i18n = createI18n({
 });
 ```
 
-Use this when your whole app shares a small fixed set of namespaces. ISR still applies — messages revalidate every 30s by default.
+Use this when your whole app shares a small fixed set of namespaces. ISR still applies — without the publish webhook, new messages can take twice `manifestRevalidateSeconds` (1 hour by default) to show up, and longer on a page nobody opens.
 
 ## Option B: Per-Page Override (App Router)
 
